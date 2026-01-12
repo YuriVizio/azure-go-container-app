@@ -1,0 +1,43 @@
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+
+      - name: Unit tests
+        working-directory: ./src/app
+        run: |
+          go test ./tests/unit -v
+
+      - name: Build container and start dev stack
+        run: |
+          COMPOSE_PROFILES=dev docker compose up --build -d
+
+      - name: Wait for app
+        run: |
+          sleep 30
+
+      - name: Integration tests
+        working-directory: ./src/app
+        env:
+          APP_PORT: 8444
+        run: |
+          go test ./tests/integration -v
+
+      - name: Stop dev stack
+        if: always()
+        run: |
+          COMPOSE_PROFILES=dev docker compose down -v

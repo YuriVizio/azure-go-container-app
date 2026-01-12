@@ -1,0 +1,1 @@
+Cosmos DB Emulator runs on 8081 HTTPS; this app does not consume it yet.
